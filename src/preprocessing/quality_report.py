@@ -239,7 +239,7 @@ def missing_information_mask(series):
 
 
 def cross_source_candidate_mask(df: pd.DataFrame) -> pd.Series:
-    """Giá + diện tích + tỉnh + phường cùng xuất hiện ở hai nguồn: ứng viên trùng."""
+    """Gắn cờ khi khóa giá, diện tích, tỉnh và phường xuất hiện ở ít nhất hai nguồn."""
     ward = df.ward_new.map(ward_key)
     province = df.province_new.map(lambda value: ward_key(value) if isinstance(value, str) else "")
     key = (
@@ -340,7 +340,7 @@ def eda_action_report(df):
         "updated_at": "Chỉ Guland; cập nhật tương đối là ước tính, không dùng thay ngày đăng",
         "scraped_at_datetime": "Mốc tham chiếu để tính tuổi tin; không đưa vào mô hình",
         "is_duplicate": "Đối chiếu URL/nội dung trước khi loại; không coi cùng mẫu quảng cáo là cùng BĐS",
-        "is_cross_source_candidate": "Ứng viên trùng giữa CafeLand và Guland; đối chiếu thủ công mẫu trước khi loại",
+        "is_cross_source_candidate": "Đối chiếu theo khóa trùng giữa các nguồn và kiểm tra mẫu trước khi loại tin",
         "in_hcm_scope": "False = địa chỉ mới ngoài TP.HCM; thiếu = chưa rõ tỉnh; kiểm tra trước khi lọc phạm vi phân tích",
     }
     rows = []

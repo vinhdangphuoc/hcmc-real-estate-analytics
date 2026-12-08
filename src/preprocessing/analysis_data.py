@@ -51,7 +51,7 @@ def missing_information(series):
 
 
 def load_processed(path):
-    """Đọc kết quả chuẩn hóa dữ liệu, khôi phục kiểu số, boolean và thời gian UTC."""
+    """Đọc kết quả của bước chuẩn hóa, khôi phục kiểu số, boolean và thời gian UTC."""
     frame = (pd.read_parquet(path) if path.suffix == '.parquet'
              else pd.read_csv(path, low_memory=False))
     missing = REQUIRED - set(frame.columns)
@@ -343,7 +343,7 @@ def compare_sale_samples(working, strict_sale, expansion, expanded_sale):
 
 
 def duplicate_groups(frame, ward_review, near_pairs=None):
-    """Gom cả hai phía của khóa nghi trùng; giữ cụm để giai đoạn mô hình hóa chia tập."""
+    """Gom cả hai phía của khóa nghi trùng thành cụm; notebook mô hình hóa chia tập theo cụm này."""
     parent = {idx: idx for idx in frame.index}
 
     def find(idx):

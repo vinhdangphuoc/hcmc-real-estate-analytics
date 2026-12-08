@@ -42,7 +42,6 @@ else:
     )
     from data_dictionary import build_data_dictionary, save_data_dictionary, write_excel
 
-# File nằm ở <project>/src/preprocessing/standardize.py.
 BASE_DIR = (
     Path(os.environ.get("PROJECT_ROOT", str(Path(__file__).resolve().parents[2])))
     .expanduser()
@@ -219,7 +218,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Chuẩn hóa và tổ chức dữ liệu và thời gian tin đăng CafeLand, Guland và Nhà Đất 24h"
+        description="Chuẩn hóa dữ liệu tin đăng CafeLand, Guland và Nhà Đất 24h"
     )
     parser.add_argument(
         "--project-root", type=Path, default=BASE_DIR, help="Thư mục gốc chứa data/raw"

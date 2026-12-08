@@ -18,5 +18,7 @@ threadpoolctl>=3.2,<4
 ipykernel>=6.29,<8
 ipython>=8.18,<10
 jupyterlab>=4.2,<5
+# Chạy notebook không cần giao diện (jupyter nbconvert --execute).
+nbconvert>=7.16,<8
 # Dữ liệu IANA cho môi trường thiếu cơ sở múi giờ hệ thống.
 tzdata>=2024.1

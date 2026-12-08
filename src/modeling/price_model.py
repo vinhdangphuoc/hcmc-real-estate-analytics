@@ -35,12 +35,23 @@ TEXT_FLAGS = ['text_frontage', 'text_alley', 'text_corner']
 TEXT_FEATURES = [*TEXT_FLAGS, 'text_width_m']
 RENT_FEATURES = ['monthly_rent_vnd', 'rent_missing']
 UNIT_ENCODING = ['ward_unit_prior', 'district_unit_prior']
-class GroupedUnitPriceRegressor(RegressorMixin, BaseEstimator):
-    """Tạo đặc trưng học từ giá ngoài cụm cho đơn giá địa bàn và điểm văn bản."""
+# log(giá tham chiếu, tỷ) = log(đơn giá tham chiếu theo phường) + log(diện tích).
+PRICE_PRIOR = ['ward_price_prior']
 
-    def __init__(self, estimator, use_text=False):
+
+class GroupedUnitPriceRegressor(RegressorMixin, BaseEstimator):
+    """Tạo đặc trưng học từ giá ngoài cụm cho đơn giá địa bàn và điểm văn bản.
+
+    ``price_prior=True`` thêm log giá tham chiếu = log đơn giá phường + log diện
+    tích, để cây không phải tự học phép cộng này. Đặc trưng dùng cùng bảng tra
+    ngoài cụm với hai mã hóa đơn giá. Notebook mô hình hóa chỉ dùng biến thể này
+    trong bảng độ nhạy cấu hình Boosting.
+    """
+
+    def __init__(self, estimator, use_text=False, price_prior=False):
         self.estimator = estimator
         self.use_text = use_text
+        self.price_prior = price_prior
 
     def _learn(self, frame, y):
         log_unit = np.log(y) - np.log(np.expm1(frame.log_area_m2.to_numpy()))
@@ -50,6 +61,7 @@ class GroupedUnitPriceRegressor(RegressorMixin, BaseEstimator):
         ward = evidence.groupby(['property_family', 'district_enriched', 'ward_new']).unit.agg(['mean', 'count'])
         text_model = fit_text_ridge(frame._masked_text, y) if self.use_text else None
         return prior, district, ward, text_model
+
 
     @staticmethod
     def _encode(frame, tables):
@@ -68,7 +80,11 @@ class GroupedUnitPriceRegressor(RegressorMixin, BaseEstimator):
 
     def _augment(self, frame, encoded):
         columns = [*UNIT_ENCODING, 'text_pred'] if self.use_text else UNIT_ENCODING
-        return frame.assign(**dict(zip(columns, encoded.T, strict=True)))
+        frame = frame.assign(**dict(zip(columns, encoded.T, strict=True)))
+        if getattr(self, 'price_prior', False):
+            area = np.expm1(frame.log_area_m2.to_numpy())
+            frame = frame.assign(ward_price_prior=frame.ward_unit_prior.to_numpy() + np.log(area))
+        return frame
 
     def _training_features(self, X, y):
         y = np.asarray(y)

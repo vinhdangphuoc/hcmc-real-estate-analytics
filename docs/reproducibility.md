@@ -1,47 +1,73 @@
-# Tái lập kết quả phân tích giá rao
+# Tái lập kết quả trên dữ liệu đã lưu
 
-Đợt đối chiếu ngày 23/11/2026 sử dụng cùng ảnh chụp CafeLand, Guland và Nhà Đất 24h. Bản nguồn có SHA-256 `c896c64e816ebf71a39b93cb7be4dc4f9afd11a566c5883d13e61f2fde03075f`. Mười một tệp dưới `data/raw/` gồm sáu CSV đầu vào và năm tệp trạng thái thu thập.
+## Môi trường và cách chạy
 
-## Các bước kiểm tra
+Ngày 30/11/2026, hai bản sao độc lập của ZIP được chạy trên cùng snapshot và môi trường Linux với Python 3.12.14, NumPy 2.5.5, pandas 2.2.3, SciPy 1.18.1, scikit-learn 1.9.1, joblib 1.6.0 và pyarrow 23.0.1. Cả hai lượt chạy `python -m src.preprocessing.standardize`, rồi thực thi theo thứ tự ba notebook. Các cell dùng IPython 9.19.1, lưu output vào notebook và qua kiểm tra cấu trúc nbformat. Môi trường kiểm tra chặn kết nối TCP và IPC khi khởi tạo kernel riêng cho nbconvert.
 
-1. Chạy chuẩn hóa trên bản sao và thực thi các cell mã của ba notebook bằng IPython, theo thứ tự làm sạch, EDA và mô hình hóa. Môi trường dùng Python 3.12.14 và scikit-learn 1.9.1.
-2. Xóa riêng CSV holdout trước lượt kiểm tra. So sánh bảng tạo mới với bảng mốc theo khóa mô hình, phân nhóm và nhóm. Đối chiếu SHA-256 cho dữ liệu gốc và Parquet, cùng payload sau giải nén đối với bảng cờ gzip.
-3. Chạy demo và JSON nhập tay để kiểm tra đường dẫn dự đoán từ artifact.
-4. Kiểm tra các đường dẫn tương đối từ README và khả năng khởi động CLI từ bản Git cục bộ. Sáu CSV đầu vào cần lấy từ bản bàn giao để tái lập toàn bộ dữ liệu.
+| Bước | Bản ZIP trước chỉnh sửa | Bản bàn giao |
+|---|---|---|
+| Chuẩn hóa | Hoàn tất với 29.572 dòng × 31 biến. Bốn định dạng đọc lại khớp. | Hoàn tất. Chạy lại sau khi cập nhật mô tả trong từ điển dữ liệu và báo cáo chất lượng. Đầu vào dạng Parquet của notebook khớp SHA-256. |
+| Làm sạch, EDA, Modeling | Hoàn tất 89 cell mã trong ba notebook. | Hoàn tất 89 cell mã. EDA lưu 14 hình Matplotlib và 3 biểu đồ Plotly. |
+| Giải phụ thuộc | `requirements.txt` giữ nguyên. `pip install --dry-run -r requirements.txt` hoàn tất trong môi trường kiểm tra. | Cùng yêu cầu phiên bản |
+| Kiểm tra khởi động CLI | Trợ giúp crawler, trợ giúp chuẩn hóa, dự đoán mẫu và nhập JSON đều chạy được. | Cả bốn lệnh chạy được. Crawler được kiểm tra ở chế độ trợ giúp. |
 
-## Kết quả trên bộ dữ liệu đã lưu
+## Đối chiếu đầu ra
 
-| Kiểm tra | Kết quả |
+| Nhóm đầu ra | So sánh hai lượt kiểm tra |
 |---|---|
-| Thực thi | Chuẩn hóa hoàn tất, 88 cell mã chạy thành công (21 làm sạch, 38 EDA, 29 modeling). |
-| Dữ liệu và đầu ra nhị phân | 11 tệp raw, 4 Parquet và artifact form khớp SHA-256. Payload của bảng cờ gzip cũng khớp. |
-| CSV mô hình | Holdout được tạo mới và khớp từng byte với mốc. Ba bảng CV, chia tập và form khớp nội dung. Danh sách rà 1.480 dòng khớp nội dung. |
-| Excel | Nội dung 5 workbook phân tích khớp. Hai sheet đo thời gian/hiệu năng của workbook benchmark biến động khi đo lại. |
-| Mô hình chính | Holdout 3.573 tin, MAE 5,998 tỷ đồng, MedAE 1,237 tỷ, RMSE 23,748 tỷ và R² 0,637. |
-| CLI | 5 kiểm thử ngoại tuyến đã đạt trước khi đóng gói. Chạy demo và JSON tương ứng đều trả 26,77 tỷ đồng. |
+| Bốn Parquet | Khớp SHA-256 và khớp kiểu cột, giá trị, thứ tự dòng. Bản lưu trong ZIP gốc khớp dữ liệu và dùng metadata pandas 2.3.3. Hai lượt kiểm tra dùng pandas 2.2.3. |
+| Bảng chỉ số và số mẫu | Các CSV validation, holdout, form và số mẫu theo nguồn khớp SHA-256 với cả ZIP gốc. |
+| Kiểm tra chất lượng và EDA | Payload bảng audit gzip, CSV bằng chứng, CSV nhận xét rà và giá trị các bảng EDA khớp giữa hai lượt. Excel benchmark ghi thời gian đo mới. Từ điển và báo cáo chất lượng có cập nhật mô tả nguồn và khóa nghi trùng. |
+| Báo cáo mô hình | Các giá trị và bảng khớp giữa hai lượt. Câu mô tả ba tin ở phép rà đơn giá cao được làm rõ để phân biệt với phép đối chiếu nhãn lịch sử. |
+| Artifact form | Khớp SHA-256 giữa hai lượt chạy. Tệp trong ZIP gốc khác byte với hai lần tái huấn luyện. Dự đoán của cả ba artifact khớp trên từng tin của 3.528 tin holdout. CLI công bố 25,91 tỷ trên bản trước chỉnh sửa và 25,91 tỷ trên bản cuối với cùng ví dụ. |
 
-| Nguồn | Train | Holdout |
-|---|---:|---:|
-| CafeLand | 5.819 | 1.184 |
-| Guland | 7.441 | 849 |
-| Nhà Đất 24h | 6.250 | 1.540 |
-| **Tổng** | **19.510** | **3.573** |
+Các nhận xét rà thủ công có sẵn được giữ theo ID. Hai lượt dùng cùng quy tắc chuẩn hóa, lọc mẫu, phân cụm, chia train và holdout, đặc trưng và cấu hình mô hình. Benchmark đọc/ghi định dạng ghi nhận thời gian từng lượt trên cùng máy.
 
-Đây là lần đối chiếu kết quả trên cùng đợt dữ liệu. Cần dữ liệu thu ở một đợt độc lập để đo khả năng khái quát. Trạng thái crawler được kiểm tra ngoại tuyến, gồm tình huống CafeLand dừng do lặp phân trang ở 78/100. Các notebook được kiểm tra ở cấp thực thi IPython.
+## SHA-256 của dữ liệu gốc và chương trình thu thập
 
-## Kiểm soát chất lượng mã nguồn và tài liệu
+Đối chiếu 11 tệp trong `data/raw/`, 11 mô-đun trong `src/scrapers/` và `.gitignore` qua SHA-256. Kết quả có trong [outside_scope_sha256.txt](outside_scope_sha256.txt). Từ thư mục gốc, dùng `sha256sum -c docs/outside_scope_sha256.txt` trên Linux để kiểm tra. Trong PowerShell, dùng `Get-FileHash -Algorithm SHA256 data/raw/cafeland/detail_cafeland.csv` và đối chiếu với dòng tương ứng.
 
-Các lựa chọn dưới đây được duy trì để thuận tiện cho việc chạy lại và đối chiếu kết quả. Chúng mô tả **cấu trúc và cách sử dụng phiên bản bàn giao**, không thay thế cho việc kiểm thử trên dữ liệu độc lập.
+## Lịch sử đối chiếu quy tắc nhãn
 
-| Thành phần | Quy tắc và lý do kỹ thuật |
+Lần đo trên snapshot trước khi bổ sung quy tắc nhãn được lưu trong ZIP gốc ngày 28/11/2026. Bảng dưới giữ mốc lịch sử để phân biệt tác động của dữ liệu với tác động của lần dọn mã hiện tại.
+
+| Phương án lịch sử | Holdout | MAE (tỷ đồng) | RMSE (tỷ đồng) | R² |
+|---|---:|---:|---:|---:|
+| Train cũ, holdout cũ | 3.573 | 5,998 | 23,748 | 0,637 |
+| Train cũ, giữ đúng các tin của holdout mới | 3.528 | 5,708 | 22,000 | 0,679 |
+| Train mới, holdout mới | 3.528 | 5,780 | 22,300 | 0,670 |
+
+Trong phép đối chiếu lịch sử, việc cách ly 45 tin làm MAE mô hình cũ giảm 0,290 tỷ. Huấn luyện lại làm MAE tăng 0,072 tỷ trên cùng tập tin. Khoảng bootstrap 95% của lần đo lịch sử từ −0,036 đến 0,176 tỷ đồng chứa 0. Phép so sánh trước–sau trong `model_report.md` dùng nhóm rà đơn giá cao đã lưu ở `model_price_review.parquet` và có phạm vi khác.
+
+## Giới hạn đánh giá
+
+Holdout của đợt thu đã được xem khi rà nhãn giá và địa bàn. Sai số trên holdout là kết quả chẩn đoán. Cần đợt thu độc lập để đánh giá khả năng khái quát. Việc chạy lại từ snapshot xác nhận đường dẫn dữ liệu và mô hình hóa. Khả năng thu dữ liệu từ các website tại thời điểm hiện tại cần được kiểm tra ở một đợt thu mới.
+
+## Danh mục tệp trong bản bàn giao
+
+| Tệp thêm hoặc sửa so với bản trước khi rà soát | Đường dẫn |
 |---|---|
-| Chuẩn hóa và thu thập | Giữ các nhánh xử lý khi đọc Parquet, giới hạn giá trị số, và cơ chế dự phòng HTTP. Các nguồn có parser riêng và cùng sử dụng quy trình lưu, kiểm tra trạng thái, và xử lý lỗi. |
-| Làm sạch và EDA | Duy trì các bảng chứng cứ, cờ chất lượng và thống kê theo nhóm để truy vết từng quyết định. Những phép tính trung gian không cần thiết không phải là đầu ra công bố. |
-| Đánh giá mô hình | Bảng validation, holdout, phân chia mẫu và phân tích sai số được lưu trong `docs/tables/`. Biểu đồ học, VIF và phân tích theo nhóm hỗ trợ giải thích giới hạn của chỉ số tổng hợp. |
-| Kết quả tái lập | Có thể tạo lại bảng holdout từ notebook; CSV được ghi theo mã hóa UTF-8 BOM để dễ mở bằng Excel. Dữ liệu và phiên bản thư viện phải phù hợp với bộ dữ liệu đã lưu. |
-| Tài liệu và giao diện | README chỉ rõ đầu vào, đầu ra và lệnh chạy. Các nhãn, đơn vị giá và tham số demo phải thống nhất với mã nguồn; thông tin về giá và ngưỡng sàng lọc là quy tắc thực nghiệm của dự án. |
-| Tệp phát sinh | Bỏ qua bytecode `.pyc`, `__pycache__` và môi trường `.venv` khi quản lý phiên bản; các tệp này không phải dữ liệu hoặc kết quả nghiên cứu. |
-
-### Giới hạn của phép đối chiếu
-
-Việc khớp đầu ra trên cùng ảnh chụp dữ liệu không chứng minh mô hình có độ chính xác tương tự trên tin đăng ở thời điểm khác. Bảng thời gian đọc/ghi phụ thuộc phần cứng, hệ điều hành và bộ nhớ đệm; vì vậy cần so sánh về phương pháp và kiểm tra nội dung dữ liệu đọc lại, không đòi hỏi thời gian đo phải giống hệt. Các tệp dữ liệu thô có thể chứa thông tin liên hệ; cần rà soát trước khi đưa lên repository công khai.
+| Thêm | `docs/outside_scope_sha256.txt` |
+| Sửa hoặc xuất lại | `README.md` |
+| Sửa hoặc xuất lại | `artifacts/price_model.joblib` |
+| Sửa hoặc xuất lại | `data/cleaned/bat_dong_san_eda_cleaned.parquet` |
+| Sửa hoặc xuất lại | `data/cleaned/model_candidates.parquet` |
+| Sửa hoặc xuất lại | `data/cleaned/model_price_review.parquet` |
+| Sửa hoặc xuất lại | `data/processed/bat_dong_san_processed.parquet` |
+| Sửa hoặc xuất lại | `data/processed/bat_dong_san_processed.xlsx` |
+| Sửa hoặc xuất lại | `docs/model_report.md` |
+| Sửa hoặc xuất lại | `docs/reproducibility.md` |
+| Sửa hoặc xuất lại | `docs/tables/cleaning_details.xlsx` |
+| Sửa hoặc xuất lại | `docs/tables/data_dictionary.xlsx` |
+| Sửa hoặc xuất lại | `docs/tables/data_quality_report.xlsx` |
+| Sửa hoặc xuất lại | `docs/tables/eda_audit_flags.csv.gz` |
+| Sửa hoặc xuất lại | `docs/tables/eda_details.xlsx` |
+| Sửa hoặc xuất lại | `docs/tables/format_comparison.xlsx` |
+| Sửa hoặc xuất lại | `docs/tables/model_details.xlsx` |
+| Sửa hoặc xuất lại | `notebooks/01_data_cleaning.ipynb` |
+| Sửa hoặc xuất lại | `notebooks/02_exploratory_data_analysis.ipynb` |
+| Sửa hoặc xuất lại | `notebooks/03_modeling.ipynb` |
+| Sửa hoặc xuất lại | `src/preprocessing/data_dictionary.py` |
+| Sửa hoặc xuất lại | `src/preprocessing/quality_report.py` |
+| Sửa hoặc xuất lại | `src/preprocessing/standardize.py` |
+| Sửa | `main.py` |

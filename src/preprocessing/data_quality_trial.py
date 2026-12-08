@@ -100,8 +100,12 @@ def listing_review_sample(listing_only, seed=42):
     return pd.concat(shuffled).sort_values('_position', kind='stable').head(120).drop(columns='_position')
 
 
-def quality_review_queue(cleaned, candidates, model_train, oof):
-    """Gộp mẫu kiểm tra và bằng chứng vào một bảng, không xuất mô tả hay liên hệ."""
+def quality_review_queue(cleaned, candidates, model_train, oof, keep_ids=()):
+    """Gộp mẫu kiểm tra và bằng chứng vào một bảng, không xuất mô tả hay liên hệ.
+
+    ``keep_ids`` giữ lại các tin đã có nhận xét rà thủ công từ lần chạy trước,
+    kể cả khi mẫu ngẫu nhiên hoặc sai số ngoài fold của lần chạy mới không chọn lại tin đó.
+    """
     signals = screen_descriptions(cleaned)
     listing = candidates.loc[candidates.sale_sample_tier.eq('listing_snapshot_only'), ['id', 'source']]
     listing = listing.set_index('id').join(signals.drop(columns='source'))
@@ -133,6 +137,7 @@ def quality_review_queue(cleaned, candidates, model_train, oof):
         'cluster_to_review': signals.index.isin(suspect_members),
         'description_numeric_candidate': signals[['suggested_area_m2', 'suggested_price_vnd']].notna().any(axis=1),
         'package_to_review': trial_flags.package_signal_text,
+        'prior_review': signals.index.isin(list(keep_ids)),
     }, index=signals.index)
     listed = reasons.loc[reasons.any(axis=1)]
     queue = signals.loc[listed.index].join(listed).join(errors)

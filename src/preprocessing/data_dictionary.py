@@ -10,11 +10,11 @@ COLUMN_META = {
     'id': ('-', 'Mã duy nhất của dòng raw trong snapshot',
         'Tên nguồn + thứ tự dòng raw, không dùng để nối các lần crawl khác nhau',
         'Tên nguồn + số thứ tự dòng raw'),
-    'source': ('-', 'Nguồn thu thập', 'Gắn CafeLand/Guland theo file raw', 'File raw CafeLand/Guland'),
-    'title': ('-', 'Tiêu đề nguyên văn', 'Website; giữ nguyên', 'Trường nguyên văn từ CafeLand/Guland'),
+    'source': ('-', 'Nguồn thu thập', 'Gắn theo nguồn của tệp chi tiết', 'CSV chi tiết của CafeLand, Guland và Nhà Đất 24h'),
+    'title': ('-', 'Tiêu đề nguyên văn', 'Website; giữ nguyên', 'Trường nguyên văn trong CSV của nguồn'),
     'price_text': ('-', 'Chuỗi giá gốc',
         'raw.price; giữ nguyên, không tự sửa triệu thành tỷ',
-        'Trường nguyên văn từ CafeLand/Guland'),
+        'Trường nguyên văn trong CSV của nguồn'),
     'price_vnd': ('VND', 'Giá chào bán tổng',
         'Quy giá tổng từ tỷ/triệu/nghìn/VND; giá/m² cần diện tích hợp lệ; không lấy giá từ mô'
         ' tả. Dấu chấm/phẩy + ba số trước tỷ/triệu/nghìn: thử thập phân và hàng nghìn;'
@@ -26,7 +26,7 @@ COLUMN_META = {
     'price_is_negotiable': ('-', 'Có từ khóa thương lượng/thỏa thuận/liên hệ',
         'raw.price; có thể vừa có giá số vừa thương lượng',
         'price_text'),
-    'area_text': ('-', 'Chuỗi diện tích gốc', 'raw.area; giữ nguyên', 'Trường nguyên văn từ CafeLand/Guland'),
+    'area_text': ('-', 'Chuỗi diện tích gốc', 'raw.area; giữ nguyên', 'Trường nguyên văn trong CSV của nguồn'),
     'area_m2': ('m²', 'Diện tích chuẩn hóa',
         'Quy m²/ha; một dấu chấm và đúng ba số cuối là mơ hồ, giữ raw và để thiếu. Ngoài'
         ' [{AREA_MIN}; {AREA_MAX}] để thiếu, giữ raw',
@@ -48,11 +48,11 @@ COLUMN_META = {
         'location_raw'),
     'street': ('-', 'Tên đường/phố ghi rõ', 'location_raw; không suy từ mô tả', 'location_raw'),
     'location_raw': ('-', 'Địa chỉ nguyên văn',
-        'raw.location; giữ cả metadata, bản tạm mới gỡ Lưu tin để tách',
-        'Trường nguyên văn từ CafeLand/Guland'),
+        'Giữ nguyên raw.location. Chỉ gỡ nhãn Lưu tin khi tách địa chỉ',
+        'Trường nguyên văn trong CSV của nguồn'),
     'property_type_raw': ('-', 'Loại hình nguyên văn',
         'raw.property_type; giữ nguyên',
-        'Trường nguyên văn từ CafeLand/Guland'),
+        'Trường nguyên văn trong CSV của nguồn'),
     'property_type_group': ('-', 'Nhóm loại hình',
         'Ưu tiên nhãn raw; không khớp mới xét title. Tách đất nông/lâm, hỗn hợp và chưa rõ'
         ' loại; Nhà mặt tiền là nhóm riêng, không suy thành nhà liền kề',
@@ -71,11 +71,11 @@ COLUMN_META = {
         'raw.floors; description khi thiếu'),
     'direction': ('-', 'Hướng nhà/cửa chính theo tin',
         'Tám hướng chuẩn. NaN đủ điều kiện mới lấy hướng nhà/cửa chính rõ; bỏ hướng ban'
-        ' công/view. Thiếu nhiều: chưa dùng cho mô hình ban đầu',
+        ' công. Độ phủ thấp nên trường hướng nằm ngoài bộ đặc trưng',
         'raw.direction; description khi thiếu'),
     'legal_status_raw': ('-', 'Pháp lý nguyên văn',
         'raw.legal_status; giữ nguyên kể cả khi nhóm pháp lý được bổ sung',
-        'Trường nguyên văn từ CafeLand/Guland'),
+        'Trường nguyên văn trong CSV của nguồn'),
     'legal_status_group': ('-', 'Nhóm thông tin pháp lý theo lời người đăng',
         'Ưu tiên trường nguồn; chỉ bổ sung ô thiếu thông tin bằng mô tả rõ. Hợp đồng không tự'
         ' chứng minh chưa có sổ. Giữ nhãn Hợp đồng từ trường pháp lý nguồn. Chỉ bổ sung nhóm này'
@@ -84,10 +84,10 @@ COLUMN_META = {
         'legal_status_raw; description khi raw thiếu'),
     'description': ('-', 'Mô tả nguyên văn',
         'raw.description; giữ nguyên, không ghi đè',
-        'Trường nguyên văn từ CafeLand/Guland'),
+        'Trường nguyên văn trong CSV của nguồn'),
     'url': ('-', 'URL tin nguồn',
         'raw.url; giữ nguyên, chỉ chuẩn hóa tạm để so trùng',
-        'Trường nguyên văn từ CafeLand/Guland'),
+        'Trường nguyên văn trong CSV của nguồn'),
     'is_duplicate': ('-', 'Cờ nghi trùng URL hoặc khóa nội dung',
         'Đánh dấu bản sau. Không xóa dòng; khóa nội dung phải đủ title/price/area/location,'
         ' chưa khẳng định cùng BĐS',
@@ -147,10 +147,10 @@ COLUMN_META = {
         'True nếu province_new là TP.HCM; False nếu ngoài TP.HCM; thiếu khi chưa rõ tỉnh.'
         ' Địa chỉ gốc vẫn nằm trong location_raw',
         'province_new'),
-    'is_cross_source_candidate': ('-', 'Ứng viên trùng giữa CafeLand và Guland',
-        'Khóa giá (làm tròn triệu) + diện tích (0,1 m²) + province_new + ward_new có ở hai nguồn;'
-        ' chỉ gắn cờ, không xóa',
-        'price_vnd + area_m2 + province_new + ward_new, so giữa hai nguồn'),
+    'is_cross_source_candidate': ('-', 'Ứng viên nghi trùng giữa các nguồn',
+        'Khóa giá (làm tròn triệu) + diện tích (0,1 m²) + province_new + ward_new xuất hiện ở ít nhất hai nguồn.'
+        ' Giữ dòng và ghi cờ để đối chiếu',
+        'price_vnd, area_m2, province_new, ward_new và source'),
 }
 
 _BOUNDED_COLUMNS = {'price_vnd', 'area_m2', 'price_per_m2_vnd'}
@@ -245,14 +245,14 @@ def dictionary_conventions(rules):
             ],
             "quy_uoc": [
                 "NaN/NaT/ô trống là chưa có thông tin hợp lệ; không tự điền 0. Nhãn Không xác định được thống kê riêng.",
-                "source gắn theo file raw CafeLand/Guland; từng dòng giữ URL truy nguồn.",
+                "source ghi nguồn của tệp CSV. Từng dòng giữ URL để truy vết.",
                 "Không sửa file raw, không tự xóa dòng; processed giữ các cột cần phân tích. Chuỗi gốc khác tra file raw theo source + id.",
                 "Processed gồm 31 cột; các cột hỗ trợ kiểm tra chỉ xuất trong báo cáo. Các ô bổ sung được đối chiếu ở Bo_sung_mo_ta và Bang_chung_bo_sung.",
                 "published_at lấy từ ngày đăng nguồn. CafeLand chỉ có ngày nên 00:00 là cách lưu, không phải giờ đăng thực tế.",
                 "updated_at của Guland được suy từ updated_at_raw và scraped_at từng dòng; tương đối là ước tính, không phải ngày đăng.",
                 "listing_age_days tính ngày lịch giữa ngày cào và ngày đăng; cần thời gian từ cập nhật thì tính scraped_at_datetime - updated_at.",
                 "Hết hạn là trạng thái nhãn tin, không đủ kết luận đã bán, tin giả hay giá sai; vẫn giữ để phân tích có xét thời gian.",
-                "Guland không có ngày đăng; CafeLand không có thời gian cập nhật trong bộ đọc hiện tại. Không điền trường này bằng trường kia.",
+                "CafeLand có ngày đăng. Guland có thời gian cập nhật ước tính. Nhà Đất 24h thiếu cả hai trường trong snapshot.",
                 f"Giá [{rules['PRICE_MIN']}; {rules['PRICE_MAX']}], diện tích [{rules['AREA_MIN']}; {rules['AREA_MAX']}], đơn giá [{rules['PPM2_MIN']}; {rules['PPM2_MAX']}]. Đây là cấu hình sàng lọc, không chứng minh nguồn sai.",
                 "Chỉ bổ sung ô nguồn thiếu thông tin bằng câu mô tả rõ; không ghi đè ô có sẵn hoặc tự sửa lỗi ngoài ngưỡng.",
                 "area_m2 theo trường diện tích website; chưa mặc định là diện tích đất/sàn/sử dụng. Dấu phân cách mơ hồ để thiếu.",
